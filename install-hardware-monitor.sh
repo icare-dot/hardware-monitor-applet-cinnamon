@@ -21,7 +21,7 @@ function read(p) { try { let [ok,b]=GLib.file_get_contents(p); return ok?ByteArr
 function dirs(p) { let a=[]; try {let e=Gio.File.new_for_path(p).enumerate_children('standard::name',0,null),i; while((i=e.next_file(null))) a.push(i.get_name()); e.close(null);}catch(e){} return a; }
 function speed(n){return n>=1048576?(n/1048576).toFixed(1)+' MB/s':(n/1024).toFixed(0)+' KB/s';}
 class Monitor extends Applet.TextApplet {
- constructor(o,h,id){super(o,h,id);this.prev=null;this.net=null;this.tick=0;this.disk='—';this.temp='—';this.alive=true;this.set_applet_label('Hardware monitor…');this.update();this.timer=Mainloop.timeout_add_seconds(2,()=>{this.update();return true;});}
+ constructor(o,h,id){super(o,h,id);this.prev=null;this.net=null;this.tick=0;this.disk='—';this.temp='—';this.alive=true;this.set_applet_label('Hardware monitor…');this.update();this.timer=Mainloop.timeout_add_seconds(1,()=>{this.update();return true;});}
  update(){try{
  let c=read('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1,9).map(Number), total=c.reduce((a,b)=>a+b,0),idle=c[3]+c[4],cpu='—';
  if(this.prev&&total>this.prev[0])cpu=Math.round(100*(1-(idle-this.prev[1])/(total-this.prev[0])))+'%';this.prev=[total,idle];
